@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Pulse QR Generator — The Polsinello Team</title>
+  <meta name="description" content="Generate stunning gold QR codes instantly. By The Polsinello Team."/>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #F5F5F0;
+      color: #1a1a1a;
+      min-height: 100vh;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 2rem 1rem;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 20px;
+      box-shadow: 0 4px 32px rgba(0,0,0,0.09);
+      padding: 2rem;
+      width: 100%;
+      max-width: 480px;
+    }
+
+    .header {
+      background: #0B1E3B;
+      border-radius: 12px;
+      padding: 1.25rem 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+    .header .label {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      color: #C5A059;
+      margin-bottom: 4px;
+    }
+    .header .title {
+      font-size: 20px;
+      font-weight: 500;
+      color: #fff;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    input[type="text"] {
+      flex: 1;
+      font-size: 14px;
+      padding: 10px 14px;
+      border: 1px solid #E3E4E6;
+      border-radius: 8px;
+      outline: none;
+      transition: border-color 0.2s;
+      color: #1a1a1a;
+    }
+    input[type="text"]:focus { border-color: #C5A059; }
+
+    .btn-generate {
+      background: #0B1E3B;
+      color: #fff;
+      border: none;
+      padding: 0 20px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: opacity 0.2s;
+    }
+    .btn-generate:hover { opacity: 0.85; }
+
+    .mode-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 1.5rem;
+    }
+    .mode-btn {
+      flex: 1;
+      padding: 9px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+      border: 1px solid #E3E4E6;
+      background: transparent;
+      color: #555;
+    }
+    .mode-btn.active {
+      background: #C5A059;
+      color: #0B1E3B;
+      border-color: #C5A059;
+    }
+    .mode-btn.active-navy {
+      background: #0B1E3B;
+      color: #C5A059;
+      border-color: #0B1E3B;
+    }
+
+    #output-area { display: none; }
+
+    .save-hint {
+      text-align: center;
+      font-size: 13px;
+      font-weight: 500;
+      color: #333;
+      margin-bottom: 10px;
+    }
+    .save-hint strong { color: #0B1E3B; }
+
+    #img-wrap {
+      display: flex;
+      justify-content: center;
+      border-radius: 12px;
+      overflow: hidden;
+      margin-bottom: 8px;
+    }
+
+    .checker {
+      background-image:
+        linear-gradient(45deg,#ddd 25%,transparent 25%),
+        linear-gradient(-45deg,#ddd 25%,transparent 25%),
+        linear-gradient(45deg,transparent 75%,#ddd 75%),
+        linear-gradient(-45deg,transparent 75%,#ddd 75%);
+      background-size: 20px 20px;
+      background-position: 0 0, 0 10px, 10px -10px, -10px 0;
+      padding: 1.25rem;
+      border-radius: 12px;
+      width: 100%;
+      display: flex;
+      justify-content: center;
+    }
+    .navy-bg {
+      background: #0B1E3B;
+      padding: 1.25rem;
+      border-radius: 12px;
+      width: 100%;
+      display: flex;
+      justify-content: center;
+    }
+
+    #img-wrap img {
+      display: block;
+      width: 100%;
+      max-width: 360px;
+      height: auto;
+      border-radius: 8px;
+    }
+
+    .meta {
+      text-align: center;
+      font-size: 11px;
+      color: #aaa;
+      margin-top: 6px;
+    }
+
+    .divider {
+      border: none;
+      border-top: 1px solid #E3E4E6;
+      margin: 1.5rem 0;
+    }
+
+    .footer {
+      text-align: center;
+      font-size: 11px;
+      color: #ccc;
+      letter-spacing: 0.04em;
+    }
+
+    @media (max-width: 480px) {
+      body { padding: 1rem 0.75rem; }
+      .card { padding: 1.25rem; }
+    }
+  </style>
+</head>
+<body>
+<div class="card">
+
+  <div class="header">
+    <p class="label">PULSE QR CODE</p>
+    <p class="title">Gold QR Generator</p>
+  </div>
+
+  <div class="input-row">
+    <input id="url-input" type="text" placeholder="Enter URL or text…"/>
+    <button class="btn-generate" onclick="generateQR()">Generate</button>
+  </div>
+
+  <div class="mode-row">
+    <button class="mode-btn active" id="btn-transparent" onclick="setMode('transparent')">PNG — Transparent</button>
+    <button class="mode-btn" id="btn-navy" onclick="setMode('navy')">JPG — Navy BG</button>
+  </div>
+
+  <div id="output-area">
+    <p class="save-hint">👇 Right-click → <strong>Save Image As</strong> &nbsp;(long-press on mobile)</p>
+    <div id="img-wrap"></div>
+    <p class="meta">800 × 800 px &nbsp;·&nbsp; print ready</p>
+  </div>
+
+  <hr class="divider"/>
+  <p class="footer">Pulse QR &nbsp;·&nbsp; The Polsinello Team &nbsp;·&nbsp; (905) 830-9111</p>
+
+</div>
+
+<script>
+var lastQR = null;
+var currentMode = 'transparent';
+
+function setMode(mode) {
+  currentMode = mode;
+  var btnT = document.getElementById('btn-transparent');
+  var btnN = document.getElementById('btn-navy');
+  btnT.className = mode === 'transparent' ? 'mode-btn active' : 'mode-btn';
+  btnN.className = mode === 'navy' ? 'mode-btn active-navy' : 'mode-btn';
+  if (lastQR) renderOutput();
+}
+
+function generateQR() {
+  var text = document.getElementById('url-input').value.trim();
+  if (!text) return;
+  var qr = qrcode(0, 'M');
+  qr.addData(text);
+  qr.make();
+  lastQR = qr;
+  renderOutput();
+  document.getElementById('output-area').style.display = 'block';
+}
+
+function getFinderSet(n) {
+  var s = {};
+  [[0,0],[0,n-7],[n-7,0]].forEach(function(f) {
+    for (var dr = 0; dr < 7; dr++)
+      for (var dc = 0; dc < 7; dc++)
+        s[(f[0]+dr)+','+(f[1]+dc)] = true;
+  });
+  return s;
+}
+
+function drawToCanvas(qr, RES, bgColor) {
+  var n = qr.getModuleCount();
+  var quiet = 2, cell = RES/(n+quiet*2), off = quiet*cell, qrS = n*cell;
+  var finderSet = getFinderSet(n);
+
+  function dark(r,c) { return r>=0&&r<n&&c>=0&&c<n&&qr.isDark(r,c); }
+  function isFinder(r,c) { return !!finderSet[r+','+c]; }
+
+  var canvas = document.createElement('canvas');
+  canvas.width = RES; canvas.height = RES;
+  var ctx = canvas.getContext('2d');
+
+  if (bgColor) { ctx.fillStyle = bgColor; ctx.fillRect(0,0,RES,RES); }
+
+  var g = ctx.createLinearGradient(off, off, off+qrS, off+qrS);
+  g.addColorStop(0,    '#FFFACC');
+  g.addColorStop(0.15, '#E8C460');
+  g.addColorStop(0.30, '#FFE888');
+  g.addColorStop(0.45, '#C5A059');
+  g.addColorStop(0.55, '#FFD060');
+  g.addColorStop(0.70, '#B08020');
+  g.addColorStop(0.85, '#D4A940');
+  g.addColorStop(1.0,  '#7A5010');
+
+  function rrect(x,y,w,h,r) {
+    r = Math.min(r,w/2,h/2);
+    ctx.beginPath();
+    ctx.moveTo(x+r,y); ctx.lineTo(x+w-r,y);
+    ctx.quadraticCurveTo(x+w,y,x+w,y+r);
+    ctx.lineTo(x+w,y+h-r);
+    ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+    ctx.lineTo(x+r,y+h);
+    ctx.quadraticCurveTo(x,y+h,x,y+h-r);
+    ctx.lineTo(x,y+r);
+    ctx.quadraticCurveTo(x,y,x+r,y);
+    ctx.closePath();
+  }
+
+  var mPad = cell*0.04, mw = cell-mPad*2, mrx = cell*0.36;
+  ctx.fillStyle = g;
+
+  for (var r = 0; r < n; r++) {
+    for (var c = 0; c < n; c++) {
+      if (!dark(r,c) || isFinder(r,c)) continue;
+      var mx = off+c*cell+mPad, my = off+r*cell+mPad;
+      rrect(mx,my,mw,mw,mrx); ctx.fill();
+      if (dark(r,c+1)&&!isFinder(r,c+1))
+        ctx.fillRect(off+c*cell+cell-mrx, off+r*cell+mPad, mrx*2, mw);
+      if (dark(r+1,c)&&!isFinder(r+1,c))
+        ctx.fillRect(off+c*cell+mPad, off+r*cell+cell-mrx, mw, mrx*2);
+      if (dark(r,c+1)&&dark(r+1,c)&&dark(r+1,c+1)&&!isFinder(r,c+1)&&!isFinder(r+1,c)&&!isFinder(r+1,c+1))
+        ctx.fillRect(off+c*cell+cell-mrx, off+r*cell+cell-mrx, mrx*2, mrx*2);
+    }
+  }
+
+  [[0,0],[0,n-7],[n-7,0]].forEach(function(f) {
+    var fx = off+f[1]*cell, fy = off+f[0]*cell;
+    var rs = cell*0.98, ri = rs/2;
+    ctx.strokeStyle = g; ctx.lineWidth = rs;
+    rrect(fx+ri, fy+ri, cell*7-rs, cell*7-rs, cell*1.1); ctx.stroke();
+    ctx.fillStyle = g;
+    rrect(fx+cell*2, fy+cell*2, cell*3, cell*3, cell*0.55); ctx.fill();
+  });
+
+  return canvas;
+}
+
+function renderOutput() {
+  var wrap = document.getElementById('img-wrap');
+  var bgColor = currentMode === 'navy' ? '#0B1E3B' : null;
+  var canvas = drawToCanvas(lastQR, 800, bgColor);
+  var dataUrl = canvas.toDataURL(currentMode === 'navy' ? 'image/jpeg' : 'image/png', 0.95);
+  var bgClass = currentMode === 'transparent' ? 'checker' : 'navy-bg';
+  wrap.innerHTML = '<div class="'+bgClass+'"><img src="'+dataUrl+'" alt="Gold QR Code" title="Right-click → Save Image As"/></div>';
+}
+
+document.getElementById('url-input').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter') generateQR();
+});
+</script>
+</body>
+</html>
